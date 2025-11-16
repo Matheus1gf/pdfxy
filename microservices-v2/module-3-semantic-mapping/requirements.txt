@@ -1,0 +1,15 @@
+# Requirements para Módulo III - Mapeamento Semântico
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+transformers==4.35.2
+torch==2.1.1
+torchvision==0.16.1
+numpy==1.24.3
+scikit-learn==1.3.2
+pandas==2.1.3
+nltk==3.8.1
+spacy==3.7.2
+regex==2023.10.3
+python-Levenshtein==0.23.0
+fuzzywuzzy==0.18.0

@@ -1,0 +1,66 @@
+# Configuração MLOps para PDFXY V2
+
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "pdfxy-v2"
+  registry_uri: "http://localhost:5000"
+  artifact_root: "./mlflow_artifacts"
+  backend_store_uri: "postgresql://mlflow:pdfxy123@localhost:5432/mlflow"
+
+wandb:
+  project: "pdfxy-v2"
+  entity: null  # Configurar se necessário
+  api_key: null  # Configurar via variável de ambiente WANDB_API_KEY
+
+dvc:
+  remote_url: "./dvc_remote"
+  data_dir: "./data"
+
+experiments:
+  default_tags: ["pdfxy", "v2", "production"]
+  auto_log: true
+  log_models: true
+  log_artifacts: true
+
+# Configurações específicas por módulo
+modules:
+  preprocessing:
+    experiment_name: "pdfxy-preprocessing"
+    tags: ["preprocessing", "pdf", "quality"]
+  
+  extraction:
+    experiment_name: "pdfxy-extraction"
+    tags: ["extraction", "ocr", "layoutlm", "donut"]
+  
+  semantic_mapping:
+    experiment_name: "pdfxy-semantic-mapping"
+    tags: ["semantic", "nlp", "transformer", "classification"]
+  
+  validation_curation:
+    experiment_name: "pdfxy-validation-curation"
+    tags: ["validation", "curation", "quality", "outliers"]
+
+# Configurações de métricas
+metrics:
+  quality_thresholds:
+    precision: 0.95
+    recall: 0.90
+    f1_score: 0.92
+    iou: 0.90
+  
+  performance_thresholds:
+    latency_ms: 5000
+    throughput_docs_per_min: 12
+    memory_usage_mb: 2048
+
+# Configurações de alertas
+alerts:
+  enabled: true
+  channels:
+    - "email"
+    - "slack"
+  
+  thresholds:
+    quality_drop_percent: 5
+    latency_increase_percent: 20
+    error_rate_percent: 5

@@ -1,0 +1,3 @@
+-r microservices/ai-service/requirements.txt
+-r microservices/pdf-service/requirements.txt
+-r microservices/api-gateway/requirements.txt

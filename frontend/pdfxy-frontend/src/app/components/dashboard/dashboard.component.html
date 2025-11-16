@@ -1,0 +1,148 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h2>📊 Dashboard do Sistema</h2>
+    <button type="button" 
+            class="btn btn-outline-primary"
+            (click)="refreshData()"
+            [disabled]="isLoading">
+      🔄 Atualizar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Carregando dados do sistema...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-message" *ngIf="errorMessage">
+    <div class="alert alert-danger">
+      <strong>Erro:</strong> {{ errorMessage }}
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div class="dashboard-content" *ngIf="!isLoading && !errorMessage">
+    
+    <!-- Health Check -->
+    <div class="card health-card" *ngIf="healthCheck">
+      <div class="card-header">
+        <h3>{{ getStatusIcon(healthCheck.status) }} Status do Sistema</h3>
+      </div>
+      <div class="card-body">
+        <div class="health-status" [class]="getStatusColor(healthCheck.status)">
+          <span class="status-text">{{ healthCheck.status.toUpperCase() }}</span>
+        </div>
+        
+        <div class="health-details">
+          <div class="health-item">
+            <span class="health-label">IA Mapper:</span>
+            <span class="health-value" [class]="healthCheck.ai_mapper ? 'success' : 'danger'">
+              {{ healthCheck.ai_mapper ? '✅ Disponível' : '❌ Indisponível' }}
+            </span>
+          </div>
+          
+          <div class="health-item">
+            <span class="health-label">Pasta Upload:</span>
+            <span class="health-value" [class]="healthCheck.upload_folder ? 'success' : 'danger'">
+              {{ healthCheck.upload_folder ? '✅ OK' : '❌ Erro' }}
+            </span>
+          </div>
+          
+          <div class="health-item">
+            <span class="health-label">Pasta Output:</span>
+            <span class="health-value" [class]="healthCheck.output_folder ? 'success' : 'danger'">
+              {{ healthCheck.output_folder ? '✅ OK' : '❌ Erro' }}
+            </span>
+          </div>
+          
+          <div class="health-item">
+            <span class="health-label">Última Verificação:</span>
+            <span class="health-value">{{ formatTimestamp(healthCheck.timestamp) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Stats -->
+    <div class="card stats-card" *ngIf="systemStats">
+      <div class="card-header">
+        <h3>📈 Estatísticas do Sistema</h3>
+      </div>
+      <div class="card-body">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ systemStats.total_processed }}</div>
+              <div class="stat-label">PDFs Processados</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ systemStats.total_uploads }}</div>
+              <div class="stat-label">Uploads Realizados</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">🤖</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ systemStats.ai_available ? 'Ativo' : 'Inativo' }}</div>
+              <div class="stat-label">Status da IA</div>
+            </div>
+          </div>
+          
+          <div class="stat-card" *ngIf="systemStats.upload_folder_size">
+            <div class="stat-icon">💾</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ formatFileSize(systemStats.upload_folder_size) }}</div>
+              <div class="stat-label">Tamanho Uploads</div>
+            </div>
+          </div>
+          
+          <div class="stat-card" *ngIf="systemStats.output_folder_size">
+            <div class="stat-icon">📤</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ formatFileSize(systemStats.output_folder_size) }}</div>
+              <div class="stat-label">Tamanho Outputs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Info -->
+    <div class="card info-card">
+      <div class="card-header">
+        <h3>ℹ️ Informações do Sistema</h3>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Versão:</span>
+            <span class="info-value">PDFXY v2.0.0</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="info-label">Frontend:</span>
+            <span class="info-value">Angular 11</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="info-label">Backend:</span>
+            <span class="info-value">Python Flask</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="info-label">IA:</span>
+            <span class="info-value">PyTorch + Transformers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

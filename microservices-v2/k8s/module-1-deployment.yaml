@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdfxy-module-1-preprocessing
+  labels:
+    app: pdfxy-module-1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pdfxy-module-1
+  template:
+    metadata:
+      labels:
+        app: pdfxy-module-1
+    spec:
+      containers:
+      - name: preprocessing
+        image: pdfxy/module-1-preprocessing:latest
+        ports:
+        - containerPort: 8001
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "1000m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pdfxy-module-1-preprocessing
+spec:
+  selector:
+    app: pdfxy-module-1
+  ports:
+  - port: 8001
+    targetPort: 8001

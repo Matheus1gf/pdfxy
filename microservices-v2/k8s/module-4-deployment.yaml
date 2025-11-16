@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdfxy-module-4-validation-curation
+  labels:
+    app: pdfxy-module-4
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pdfxy-module-4
+  template:
+    metadata:
+      labels:
+        app: pdfxy-module-4
+    spec:
+      containers:
+      - name: validation-curation
+        image: pdfxy/module-4-validation-curation:latest
+        ports:
+        - containerPort: 8004
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "1000m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pdfxy-module-4-validation-curation
+spec:
+  selector:
+    app: pdfxy-module-4
+  ports:
+  - port: 8004
+    targetPort: 8004

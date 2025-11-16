@@ -1,0 +1,105 @@
+<div class="upload-container">
+  <div class="upload-header">
+    <h2>📄 Processamento de PDF com IA</h2>
+    <p>Faça upload de um PDF de plano de saúde para mapeamento automático de campos</p>
+  </div>
+
+  <!-- Área de Upload -->
+  <div class="upload-area" 
+       [class.drag-over]="dragOver"
+       [class.has-file]="selectedFile"
+       (dragover)="onDragOver($event)"
+       (dragleave)="onDragLeave($event)"
+       (drop)="onDrop($event)">
+    
+    <div class="upload-content" *ngIf="!selectedFile">
+      <div class="upload-icon">📁</div>
+      <h3>Arraste seu PDF aqui</h3>
+      <p>ou</p>
+      <label for="file-input" class="file-input-label">
+        <span class="btn btn-primary">Selecionar Arquivo</span>
+        <input type="file" 
+               id="file-input" 
+               accept=".pdf"
+               (change)="onFileSelected($event)"
+               class="file-input">
+      </label>
+      <p class="file-info">Apenas arquivos PDF até 50MB</p>
+    </div>
+
+    <div class="file-selected" *ngIf="selectedFile">
+      <div class="file-icon">📄</div>
+      <div class="file-details">
+        <h4>{{ selectedFile.name }}</h4>
+        <p>{{ getFileSize() }}</p>
+      </div>
+      <button type="button" 
+              class="btn btn-outline-secondary btn-sm"
+              (click)="clearSelection()">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-container" *ngIf="isUploading">
+    <div class="progress">
+      <div class="progress-bar" 
+           [style.width.%]="uploadProgress.percentage"
+           role="progressbar">
+        {{ uploadProgress.percentage }}%
+      </div>
+    </div>
+    <p class="progress-text">Processando com IA...</p>
+  </div>
+
+  <!-- Botão de Upload -->
+  <div class="upload-actions" *ngIf="selectedFile && !isUploading">
+    <button type="button" 
+            class="btn btn-success btn-lg"
+            (click)="uploadFile()"
+            [disabled]="!selectedFile">
+      🚀 Processar com IA
+    </button>
+  </div>
+
+  <!-- Resultado -->
+  <div class="result-container" *ngIf="uploadResult">
+    <div class="result-header" [class.success]="uploadResult.success" [class.error]="!uploadResult.success">
+      <h3 *ngIf="uploadResult.success">✅ {{ uploadResult.message }}</h3>
+      <h3 *ngIf="!uploadResult.success">❌ {{ uploadResult.message }}</h3>
+    </div>
+
+    <div class="result-stats" *ngIf="uploadResult.stats">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-label">Páginas:</span>
+          <span class="stat-value">{{ uploadResult.stats.total_pages }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Campos:</span>
+          <span class="stat-value">{{ uploadResult.stats.total_fields }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Tempo:</span>
+          <span class="stat-value">{{ getProcessingTime() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-actions" *ngIf="uploadResult.success">
+      <button type="button" 
+              class="btn btn-primary"
+              (click)="downloadResult()">
+        📥 Baixar Mapeamento JSON
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensagem de Erro -->
+  <div class="error-message" *ngIf="errorMessage">
+    <div class="alert alert-danger">
+      <strong>Erro:</strong> {{ errorMessage }}
+    </div>
+  </div>
+</div>

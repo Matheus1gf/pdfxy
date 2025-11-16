@@ -1,0 +1,40 @@
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📄 PDFXY</h1>
+        <span class="subtitle">Sistema de Mapeamento Automático com IA</span>
+      </div>
+      
+      <nav class="main-nav">
+        <a routerLink="/upload" 
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{exact: true}">
+          📤 Upload
+        </a>
+        <a routerLink="/dashboard" 
+           routerLinkActive="active">
+          📊 Dashboard
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <p>&copy; 2024 PDFXY - Sistema de Mapeamento Automático de PDFs com IA</p>
+      <div class="footer-links">
+        <span>Frontend: Angular 11</span>
+        <span>Backend: Python Flask</span>
+        <span>IA: PyTorch + Transformers</span>
+      </div>
+    </div>
+  </footer>
+</div>

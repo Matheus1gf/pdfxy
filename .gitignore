@@ -1,0 +1,62 @@
+uploads/*
+pdfxy/
+exemplos/
+data/datasets/
+data/models/
+data/learned_patterns/
+
+# Sistema operacional / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Ambientes virtuais
+microservices-venv/
+venv/
+.venv/
+
+# Artefatos Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs e arquivos temporários
+logs/
+.pdfxy_pids
+*.log
+*.tmp
+*.bak
+*.cache
+
+# Frontend
+frontend/pdfxy-frontend/node_modules/
+frontend/pdfxy-frontend/dist/
+frontend/pdfxy-frontend/.angular/
+
+# Dados gerados em runtime
+data/outputs/
+data/uploads/
+
+# Arquivos grandes de dados (PDFs e JSONs auxiliares)
+*.pdf
+*.PDF
+*.zip
+*.tar
+*.tar.gz
+*.json
+!package.json
+!package-lock.json
+!tsconfig*.json
+!angular.json
+!microservices/**/requirements.json
+!microservices/**/config/*.json
+!tools/*.json
+!data/*.json
+!microservices/shared-libs/**.json
+
+# Configurações locais
+.env
+SHARED_LIBS_PATH

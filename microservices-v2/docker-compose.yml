@@ -1,0 +1,235 @@
+# Docker Compose para PDFXY V2 - Arquitetura de 4 Módulos
+version: '3.8'
+
+services:
+  # API Gateway V2 - Orquestrador principal
+  api-gateway-v2:
+    build: ./api-gateway-v2
+    container_name: pdfxy-api-gateway-v2
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      - module-1-preprocessing
+      - module-2-extraction
+      - module-3-semantic-mapping
+      - module-4-validation-curation
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Módulo I - Pré-processamento e Limpeza
+  module-1-preprocessing:
+    build: ./module-1-preprocessing
+    container_name: pdfxy-module-1-preprocessing
+    ports:
+      - "8001:8001"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+    volumes:
+      - ./data/temp:/app/data/temp
+      - ./data/input:/app/data/input
+      - ./data/output:/app/data/output
+      - ./logs:/app/logs
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Módulo II - Extração (Visão Computacional)
+  module-2-extraction:
+    build: ./module-2-extraction
+    container_name: pdfxy-module-2-extraction
+    ports:
+      - "8002:8002"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+      - TESSERACT_CMD=/usr/bin/tesseract
+    volumes:
+      - ./data/temp:/app/data/temp
+      - ./data/models:/app/data/models
+      - ./data/input:/app/data/input
+      - ./data/output:/app/data/output
+      - ./logs:/app/logs
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Módulo III - Mapeamento Semântico (PLN)
+  module-3-semantic-mapping:
+    build: ./module-3-semantic-mapping
+    container_name: pdfxy-module-3-semantic-mapping
+    ports:
+      - "8003:8003"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+      - TRANSFORMERS_CACHE=/app/data/models
+    volumes:
+      - ./data/models:/app/data/models
+      - ./data/ontology:/app/data/ontology
+      - ./data/vocabulary:/app/data/vocabulary
+      - ./logs:/app/logs
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Módulo IV - Validação e Curadoria
+  module-4-validation-curation:
+    build: ./module-4-validation-curation
+    container_name: pdfxy-module-4-validation-curation
+    ports:
+      - "8004:8004"
+    environment:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+    volumes:
+      - ./data/golden-samples:/app/data/golden-samples
+      - ./data/outliers:/app/data/outliers
+      - ./data/metrics:/app/data/metrics
+      - ./logs:/app/logs
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis para cache e filas
+  redis:
+    image: redis:7-alpine
+    container_name: pdfxy-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL para dados estruturados
+  postgres:
+    image: postgres:15-alpine
+    container_name: pdfxy-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=pdfxy
+      - POSTGRES_USER=pdfxy
+      - POSTGRES_PASSWORD=pdfxy123
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pdfxy"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Prometheus para métricas
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: pdfxy-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+
+  # Grafana para visualização de métricas
+  grafana:
+    image: grafana/grafana:latest
+    container_name: pdfxy-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+
+  # MLflow para experimentos de ML
+  mlflow:
+    image: python:3.9-slim
+    container_name: pdfxy-mlflow
+    ports:
+      - "5000:5000"
+    environment:
+      - MLFLOW_BACKEND_STORE_URI=postgresql://mlflow:pdfxy123@postgres:5432/mlflow
+      - MLFLOW_DEFAULT_ARTIFACT_ROOT=/mlflow/artifacts
+    volumes:
+      - mlflow-data:/mlflow
+    command: >
+      bash -c "
+        pip install mlflow psycopg2-binary &&
+        mlflow server
+        --backend-store-uri postgresql://mlflow:pdfxy123@postgres:5432/mlflow
+        --default-artifact-root /mlflow/artifacts
+        --host 0.0.0.0
+        --port 5000
+      "
+    networks:
+      - pdfxy-network
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+volumes:
+  redis-data:
+  postgres-data:
+  prometheus-data:
+  grafana-data:
+  mlflow-data:
+
+networks:
+  pdfxy-network:
+    driver: bridge

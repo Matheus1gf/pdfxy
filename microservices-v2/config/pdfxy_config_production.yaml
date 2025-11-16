@@ -1,0 +1,87 @@
+# Configuração PDFXY V2 - Produção
+
+environment: production
+
+database:
+  host: postgres
+  port: 5432
+  name: pdfxy
+  user: pdfxy
+  password: pdfxy123
+  pool_size: 20
+  max_overflow: 40
+  echo: false
+
+redis:
+  host: redis
+  port: 6379
+  db: 0
+  password: null
+  max_connections: 50
+  socket_timeout: 10
+  socket_connect_timeout: 10
+
+mlflow:
+  tracking_uri: "http://mlflow:5000"
+  experiment_name: "pdfxy-v2-prod"
+  registry_uri: "http://mlflow:5000"
+  artifact_root: "/mlflow/artifacts"
+  backend_store_uri: "postgresql://mlflow:pdfxy123@postgres:5432/mlflow"
+
+monitoring:
+  prometheus_enabled: true
+  prometheus_port: 9090
+  grafana_enabled: true
+  grafana_port: 3000
+  metrics_path: "/metrics"
+  health_check_interval: 60
+  log_level: "INFO"
+  structured_logging: true
+  log_format: "json"
+
+services:
+  preprocessing_url: "http://module-1-preprocessing:8001"
+  extraction_url: "http://module-2-extraction:8002"
+  semantic_mapping_url: "http://module-3-semantic-mapping:8003"
+  validation_curation_url: "http://module-4-validation-curation:8004"
+  timeout: 120
+  retry_attempts: 5
+  retry_delay: 2
+
+queue:
+  redis_url: "redis://redis:6379/0"
+  celery_broker_url: "redis://redis:6379/0"
+  celery_result_backend: "redis://redis:6379/0"
+  max_retries: 5
+  retry_delay: 120
+  task_time_limit: 600
+  task_soft_time_limit: 480
+  worker_concurrency: 8
+
+security:
+  secret_key: "pdfxy-prod-secret-key-change-me"
+  algorithm: "HS256"
+  access_token_expire_minutes: 15
+  cors_origins:
+    - "https://pdfxy.example.com"
+    - "https://app.pdfxy.example.com"
+  rate_limit_per_minute: 100
+
+pdf:
+  max_file_size_mb: 100
+  allowed_extensions:
+    - ".pdf"
+  temp_directory: "/tmp/pdfxy"
+  cleanup_after_hours: 12
+  ocr_engines:
+    - "tesseract"
+    - "easyocr"
+    - "paddleocr"
+
+ai:
+  model_cache_dir: "/models"
+  max_model_size_mb: 2000
+  gpu_enabled: true
+  batch_size: 64
+  confidence_threshold: 0.9
+  iou_threshold: 0.7

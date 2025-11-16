@@ -1,0 +1,61 @@
+# Configuração do Prometheus para PDFXY V2
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus próprio
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # API Gateway V2
+  - job_name: 'api-gateway-v2'
+    static_configs:
+      - targets: ['api-gateway-v2:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Módulo I - Pré-processamento
+  - job_name: 'module-1-preprocessing'
+    static_configs:
+      - targets: ['module-1-preprocessing:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Módulo II - Extração
+  - job_name: 'module-2-extraction'
+    static_configs:
+      - targets: ['module-2-extraction:8002']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Módulo III - Mapeamento Semântico
+  - job_name: 'module-3-semantic-mapping'
+    static_configs:
+      - targets: ['module-3-semantic-mapping:8003']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Módulo IV - Validação e Curadoria
+  - job_name: 'module-4-validation-curation'
+    static_configs:
+      - targets: ['module-4-validation-curation:8004']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    scrape_interval: 30s
+
+  # PostgreSQL
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+    scrape_interval: 30s
